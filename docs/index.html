@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas-Fab — modeleur STL / STEP libre</title>
+<meta name="description" content="Atlas-Fab : modeleur STL / STEP libre pour Windows. Réparer un scan, modifier un maillage, CAO paramétrique, contrôle, impression 3D, orthoprothèse.">
+<link rel="icon" href="img/favicon.png">
+<style>
+/*
+VOICE: atelier — précis, calme, concret ; on montre l'outil au travail plutôt que de le vanter.
+IDEA: une notice d'atelier en ligne : ce que fait chaque poste, puis la pièce sur l'établi (captures réelles).
+COLOUR and TYPE: graphite de l'application, violet Atlas-Fab #7768D0 pour les repères, orange pour les zones ;
+  polices du système (aucun chargement externe).
+LAYOUT: colonne de lecture 1100px ; bandeau, grille de domaines, démonstrations alternées texte / image, FAQ
+  en accordéons ; sous 760px tout passe sur une colonne.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f4f2,#17181b);--panel:light-dark(#ffffff,#1f2125);--ink:light-dark(#16171a,#ecebe8);
+  --mute:light-dark(#5c6067,#9ca1a8);--line:light-dark(#dfdcd6,#2e3137);--acc:#7768D0;--acc-ink:light-dark(#4a3fa3,#b9b0f0);
+  --warm:#e8a25c;--shot:#2a2c31}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc-ink)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}
+.brand img{width:30px;height:30px}
+nav{margin-left:auto;display:flex;gap:18px;font-size:14.5px}
+nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--ink)}
+.theme{margin-left:8px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+.hero{padding:56px 0 26px}
+.hero h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;margin:0 0 14px;letter-spacing:-.01em;max-width:18ch}
+.hero p.lead{font-size:18.5px;color:var(--mute);max-width:60ch;margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.chips li{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mute)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.shot{border-radius:12px;border:1px solid var(--line);background:var(--shot);display:block;width:100%;height:auto;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+figure{margin:0}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:8px}
+section{padding:46px 0;border-top:1px solid var(--line)}
+section h2{font-size:28px;margin:0 0 6px;letter-spacing:-.005em}
+section > .wrap > p.sub{color:var(--mute);margin:0 0 26px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px}
+.card h3{margin:0 0 6px;font-size:16.5px;display:flex;gap:8px;align-items:center}
+.card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none}
+.card p{margin:0;color:var(--mute);font-size:14.5px}
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center;padding:26px 0}
+.demo + .demo{border-top:1px dashed var(--line)}
+.demo.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.demo.rev .txt{order:2}
+.demo h3{margin:0 0 8px;font-size:21px}
+.demo ol,.demo ul{margin:8px 0 0;padding-left:20px;color:var(--mute)}
+.demo li{margin:3px 0}
+.demo .txt p{color:var(--mute);margin:0}
+.pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+kbd{font:12.5px/1 ui-monospace,Consolas,monospace;padding:2px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel);color:var(--ink)}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 16px;margin:0 0 8px}
+.faq summary{cursor:pointer;font-weight:600;padding:13px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--acc-ink);font-weight:700}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 14px;color:var(--mute)}
+.faq h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:22px 0 10px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font:14px/1.5 ui-monospace,Consolas,monospace}
+.warn{border-left:4px solid var(--warm);background:var(--panel);border-radius:8px;padding:14px 16px;margin:0 0 14px}
+.warn strong{display:block;margin-bottom:4px}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  nav{display:none}
+  .grid,.pair{grid-template-columns:minmax(0,1fr)}
+  .demo,.demo.rev{grid-template-columns:minmax(0,1fr)}
+  .demo.rev .txt{order:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="img/logo.png" alt="">Atlas-Fab</a>
+  <nav aria-label="Sections">
+    <a href="#fonctions">Fonctions</a><a href="#demos">Démonstrations</a><a href="#installer">Installer</a><a href="#faq">FAQ</a>
+  </nav>
+  <button class="theme" id="theme" type="button" aria-label="Changer le thème clair / sombre">Thème</button>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <h1>Réparer, modifier, concevoir et imprimer vos pièces 3D</h1>
+  <p class="lead">Atlas-Fab est un modeleur STL / STEP libre pour Windows. Il ouvre un scan ou une pièce, la répare, la
+    modifie, la contrôle et la prépare pour l'impression 3D, dans une seule application.</p>
+  <ul class="chips" aria-label="En bref">
+    <li>Version 1.0</li><li>Windows</li><li>Gratuit, GPL v3</li><li>Hors ligne : rien n'est envoyé</li><li>Interface en français</li>
+  </ul>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/VoxJusticia/atlas-fab">Télécharger sur GitHub</a>
+    <a class="btn" href="https://github.com/VoxJusticia/atlas-fab/blob/main/docs/FONCTIONS.md">Toutes les fonctions</a>
+    <a class="btn" href="#faq">Questions fréquentes</a>
+  </div>
+  <figure style="margin-top:30px">
+    <img class="shot" src="img/atlas_accueil.webp" width="1600" height="935"
+         alt="Fenêtre d'Atlas-Fab : ruban de commandes en haut, liste des objets à gauche, vue 3D d'une forme organique avec deux courbes tracées sur sa surface">
+    <figcaption>Le ruban range les commandes par métier ; à gauche, la scène, l'atelier CAO, l'historique et les cotes.</figcaption>
+  </figure>
+</div>
+
+<section id="fonctions"><div class="wrap">
+  <h2>Ce que fait Atlas-Fab</h2>
+  <p class="sub">Plus de 120 commandes, rangées en onglets. Le détail de chacune, avec ses raccourcis, est dans
+    <a href="https://github.com/VoxJusticia/atlas-fab/blob/main/docs/FONCTIONS.md">la référence des fonctions</a>.</p>
+  <div class="grid">
+    <div class="card"><h3><span class="dot"></span>Fichiers</h3><p>STL, STEP (exact), OBJ, PLY, 3MF, DXF. Projet <code>.atlas</code> tout-en-un, conversion d'unités, sauvegarde automatique.</p></div>
+    <div class="card"><h3><span class="dot"></span>Réparer un scan</h3><p>Diagnostic visuel, réparation en un clic, trous, lissage, remaillage, simplification avec écart garanti.</p></div>
+    <div class="card"><h3><span class="dot"></span>Modifier</h3><p>Épaissir, décaler, couper par un plan, percer, congés, symétrie, booléens exacts, marquage image ou texte.</p></div>
+    <div class="card"><h3><span class="dot"></span>Sélection et courbes</h3><p>Pinceau, zone lisse, courbes 3D sur la surface, zone entre deux courbes, édition sommets / arêtes / faces.</p></div>
+    <div class="card"><h3><span class="dot"></span>CAO paramétrique</h3><p>Esquisses contraintes, extrusion, révolution, perçages M2–M20, congés, coque, répétitions, variables, plans.</p></div>
+    <div class="card"><h3><span class="dot"></span>Fabrication</h3><p>Mise en plan PDF / DXF, propriétés de masse, assemblage par contraintes, nomenclature, STEP de l'ensemble.</p></div>
+    <div class="card"><h3><span class="dot"></span>Contrôle</h3><p>Comparaison à une référence avec rapport PDF, épaisseur de paroi, interférences, sections, cotes.</p></div>
+    <div class="card"><h3><span class="dot"></span>Impression 3D</h3><p>Orientation automatique, surplombs, plateau, évidement avec trous de vidange, ouverture dans PrusaSlicer.</p></div>
+    <div class="card"><h3><span class="dot"></span>Orthoprothèse</h3><p>Assistant en 6 étapes, rectification par zones, bibliothèque de formes, lien avec <a href="https://github.com/VoxJusticia/silicast">Silicast</a>.</p></div>
+  </div>
+</div></section>
+
+<section id="demos"><div class="wrap">
+  <h2>Démonstrations</h2>
+  <p class="sub">Captures réelles de l'application, sur des pièces générées pour l'exemple. Les animations
+    tournent en boucle.</p>
+
+  <div class="demo">
+    <div class="txt">
+      <h3>Épaissir la zone entre deux courbes</h3>
+      <ol>
+        <li>Outil <b>Courbe</b> <kbd>C</kbd> : tracez les deux bords sur la pièce.</li>
+        <li><b>Courbes › Choisir zone</b>, puis cliquez la bande : elle est sélectionnée aussitôt.</li>
+        <li><b>Modifier › Épaissir</b> : épaisseur exactement constante, même sur une surface bruitée.</li>
+      </ol>
+    </div>
+    <figure><img class="shot" src="img/anim_zone_epaissir.webp" width="900" height="581" loading="lazy"
+      alt="Animation : deux courbes sur une forme, la bande entre elles sélectionnée, puis épaissie"></figure>
+  </div>
+
+  <div class="demo rev">
+    <div class="txt">
+      <h3>Une pièce CAO qui reste modifiable</h3>
+      <p>Chaque pièce garde son arbre de construction : esquisse, extrusion, lamages M6, patte, congés.
+        Changez une cote ou une variable (<code>L = 80</code>), tout est recalculé, et les congés retrouvent
+        leurs arêtes.</p>
+    </div>
+    <figure><img class="shot" src="img/anim_cao_rotation.webp" width="720" height="465" loading="lazy"
+      alt="Animation : pièce CAO avec quatre lamages, une patte et des congés, qui tourne sur elle-même"></figure>
+  </div>
+
+  <div class="demo">
+    <div class="txt">
+      <h3>Esquisses contraintes</h3>
+      <p>12 contraintes, 10 types de cotes (parallèle, perpendiculaire, entre centres…), expressions
+        (<code>L/2</code>), spline, ellipse, texte, ajuster, décaler, répétition, import et export DXF.</p>
+    </div>
+    <figure><img class="shot" src="img/esquisse.webp" width="1600" height="1032" loading="lazy"
+      alt="Éditeur d'esquisse : rectangle coté 80 = L et 50, cercle central, points de perçage, liste des contraintes"></figure>
+  </div>
+
+  <div class="demo rev">
+    <div class="txt">
+      <h3>Mise en plan et masse</h3>
+      <p>Vues de face, de dessus, de gauche (projection européenne) et isométrique, lignes cachées exactes,
+        cotes, diamètres des perçages, cartouche. Export PDF ou DXF. La masse, le centre de gravité et l'inertie
+        sont calculés sur le solide exact, selon la matière choisie.</p>
+    </div>
+    <div class="pair">
+      <figure><img class="shot" src="img/mise_en_plan.webp" width="1400" height="883" loading="lazy"
+        alt="Fenêtre de mise en plan avec quatre vues de la pièce et un cartouche"></figure>
+      <figure><img class="shot" src="img/proprietes_masse.webp" width="800" height="723" loading="lazy"
+        alt="Propriétés de masse : aluminium, masse, centre de gravité, moments d'inertie"></figure>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="txt">
+      <h3>Assemblage simple</h3>
+      <p>Cliquez une face de la pièce fixe, puis une face de la pièce à placer : <b>axes confondus</b> pour un
+        pion dans un trou, <b>plaquer</b> ou <b>aligner</b> avec un décalage. Nomenclature CSV et export STEP de
+        l'ensemble.</p>
+    </div>
+    <div class="pair">
+      <figure><img class="shot" src="img/anim_assemblage.webp" width="900" height="581" loading="lazy"
+        alt="Animation : un pion posé à côté d'une plaque vient se placer dans son trou"></figure>
+      <figure><img class="shot" src="img/assemblage_contraintes.webp" width="600" height="781" loading="lazy"
+        alt="Fenêtre Assemblage avec deux contraintes : axes confondus et aligner"></figure>
+    </div>
+  </div>
+
+  <div class="demo rev">
+    <div class="txt">
+      <h3>Contrôler une pièce</h3>
+      <p>Une pièce imprimée ou scannée, comparée à sa référence : les écarts sont colorés selon votre
+        tolérance, avec statistiques et rapport PDF.</p>
+    </div>
+    <div class="pair">
+      <figure><img class="shot" src="img/comparaison_fenetre.webp" width="1600" height="935" loading="lazy"
+        alt="Carte des écarts : la pièce en vert, une bosse en rouge, échelle de couleurs en millimètres"></figure>
+      <figure><img class="shot" src="img/comparaison_rapport.webp" width="735" height="550" loading="lazy"
+        alt="Résultat de la comparaison : statistiques et bouton de rapport PDF"></figure>
+    </div>
+  </div>
+
+  <div class="demo">
+    <div class="txt">
+      <h3>Préparer l'impression</h3>
+      <p>Orientations proposées (le moins de support), surplombs colorés, volume de matière, taille du plateau.
+        Puis <b>Trancheur</b> : les pièces s'ouvrent dans PrusaSlicer.</p>
+    </div>
+    <div class="pair">
+      <figure><img class="shot" src="img/impression.webp" width="1600" height="935" loading="lazy"
+        alt="Pièce dans la vue 3D avec les surplombs colorés"></figure>
+      <figure><img class="shot" src="img/impression_reglages.webp" width="700" height="770" loading="lazy"
+        alt="Fenêtre Préparer l'impression : imprimante, angle de surplomb, orientations proposées"></figure>
+    </div>
+  </div>
+
+  <div class="demo rev">
+    <div class="txt">
+      <h3>Orthoprothèse</h3>
+      <p>Un assistant guide du scan au fichier d'impression : import, nettoyage, alignement, rectification par
+        zones (en % ou en mm, transition douce), épaisseur, export. La pièce peut partir dans Silicast pour
+        fabriquer un moule de manchon.</p>
+      <p style="margin-top:8px"><b>Atlas-Fab n'est pas un dispositif médical.</b></p>
+    </div>
+    <figure><img class="shot" src="img/assistant_orthoprothese.webp" width="900" height="531" loading="lazy"
+      alt="Assistant d'orthoprothèse : six étapes à gauche, consignes et boutons de l'étape à droite"></figure>
+  </div>
+</div></section>
+
+<section id="installer"><div class="wrap">
+  <h2>Installer</h2>
+  <p class="sub">Windows 10 ou 11 (64 bits) et Python 3.12. Dans le dossier d'Atlas-Fab :</p>
+<pre>py -V:3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\run.ps1</pre>
+  <p class="sub" style="margin-top:14px">Une carte graphique NVIDIA accélère certains calculs (facultatif). Sans
+    elle, le même calcul se fait sur le processeur. Détails dans le
+    <a href="https://github.com/VoxJusticia/atlas-fab#installation-windows">README</a>.</p>
+</div></section>
+
+<section id="faq" class="faq"><div class="wrap">
+  <h2>Questions fréquentes</h2>
+  <p class="sub">La liste complète est dans <a href="https://github.com/VoxJusticia/atlas-fab/blob/main/docs/FAQ.md">docs/FAQ.md</a>.</p>
+
+  <h3>Généralités</h3>
+  <details><summary>Atlas-Fab est-il gratuit ?</summary><p>Oui. C'est un logiciel libre sous licence GNU GPL v3 :
+    utilisation libre, y compris professionnelle ; modification et redistribution sous la même licence, avec la
+    mention d'auteur.</p></details>
+  <details><summary>Mes fichiers sont-ils envoyés quelque part ?</summary><p>Non. Atlas-Fab fonctionne entièrement
+    sur votre ordinateur, sans compte ni connexion.</p></details>
+  <details><summary>Faut-il une carte graphique puissante ?</summary><p>Non. Une carte NVIDIA accélère les calculs
+    de distance (épaissir, décaler, congés), mais tout fonctionne sur le processeur avec les mêmes
+    résultats.</p></details>
+  <details><summary>Fonctionne-t-il sur macOS ou Linux ?</summary><p>Ce n'est pas testé. Le code est en Python et
+    Qt, il devrait fonctionner, sans garantie.</p></details>
+
+  <h3>Utilisation</h3>
+  <details><summary>Ma pièce importée est minuscule ou géante.</summary><p>Elle a été enregistrée dans une autre
+    unité. <b>Accueil › Unités</b> la remet en millimètres.</p></details>
+  <details><summary>Une opération agit sur toute la pièce alors que je voulais une zone.</summary><p>La plupart des
+    opérations agissent sur la sélection, ou sur toute la pièce sans sélection. La fenêtre de l'opération indique
+    « Zone : … » : vérifiez-la avant d'appliquer.</p></details>
+  <details><summary>Comment agir sur plusieurs objets à la fois ?</summary><p>Dans la liste Scène,
+    <kbd>Ctrl</kbd> ou <kbd>Maj</kbd> + clic, puis clic droit : cacher, supprimer, grouper, union, différence,
+    intersection, fusion. Chaque action s'annule en un seul <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p></details>
+  <details><summary>Comment revenir en arrière de plusieurs étapes ?</summary><p>Onglet <b>Historique</b> : cliquez
+    une étape pour y revenir, ou rejouez une opération avec d'autres réglages.</p></details>
+  <details><summary>Le STEP exporté depuis un scan est-il « vraiment » CAO ?</summary><p>Une pièce de l'atelier CAO
+    sort en solide exact. Un scan sort en facettes, ou en formes exactes reconnues (plans, cylindres…) pour une
+    pièce mécanique.</p></details>
+  <details><summary>Atlas-Fab a planté : ai-je perdu mon travail ?</summary><p>Normalement non : une sauvegarde
+    automatique est faite régulièrement et Atlas-Fab propose de la recharger au démarrage suivant.</p></details>
+
+  <h3>Orthoprothèse et responsabilité</h3>
+  <details><summary>Atlas-Fab est-il un logiciel médical ?</summary><p><b>Non.</b> Il n'est ni certifié ni validé pour
+    un usage clinique. Toute pièce destinée à un patient doit être contrôlée par une personne qualifiée, qui en
+    reste responsable.</p></details>
+  <details><summary>Qui développe Atlas-Fab ?</summary><p>Un projet personnel publié sous le pseudonyme VoxJusticia. Le
+    code a été écrit par une IA (Claude Code, d'Anthropic) à partir de mes consignes, de mes essais et de mes
+    retours. Pas d'engagement de support : les issues sont lues quand c'est possible.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="warn"><strong>Avertissement</strong>Atlas-Fab n'est pas un dispositif médical. Il est fourni sans aucune
+    garantie ; vous l'utilisez à vos risques. Aucun scan ni aucune donnée de patient ne sont fournis.</div>
+  © 2026 VoxJusticia · Atlas-Fab 1.0 · logiciel libre sous licence
+  <a href="https://github.com/VoxJusticia/atlas-fab/blob/main/LICENSE">GNU GPL v3</a> ·
+  <a href="https://github.com/VoxJusticia/atlas-fab/blob/main/THIRD_PARTY.md">bibliothèques tierces</a>
+</div></footer>
+
+<script>
+(function(){
+  var b=document.getElementById('theme'),r=document.documentElement,k='atlas-theme';
+  try{var s=localStorage.getItem(k);if(s)r.dataset.theme=s;}catch(e){}
+  b.addEventListener('click',function(){
+    var dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    r.dataset.theme=dark?'light':'dark';
+    try{localStorage.setItem(k,r.dataset.theme);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

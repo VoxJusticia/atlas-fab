@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+native/build/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+atlas_fab/resources/atlas_app_*.ico
+*.atlas
+*.stl
+*.step
+*.stp
+*.3mf
+*.obj
+*.ply
+!tests/data/**
