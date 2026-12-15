@@ -5,19 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "atlas-fab"
 dynamic = ["version"]
-description = "Modeleur STL / STEP libre pour scans, pièces et impression 3D (réparer, modifier, contrôler, exporter)"
+description = "Modeleur STL / STEP libre (scans, CAO, impression 3D). Outil personnel, 100 % vibecoding, pas un dispositif médical. Free STL / STEP modeller, 100 % vibe-coded, not a medical device."
 readme = "README.md"
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "THIRD_PARTY.md"]
 authors = [{ name = "VoxJusticia" }]
 requires-python = ">=3.12"
-keywords = ["stl", "step", "mesh", "3d-printing", "cad", "scan", "orthotics", "prosthetics"]
+keywords = ["stl", "step", "mesh", "3d-printing", "cad", "scan", "opencascade", "vibe-coding", "maillage", "CAO"]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Environment :: Win32 (MS Windows)",
     "Environment :: X11 Applications :: Qt",
     "Intended Audience :: Manufacturing",
-    "Intended Audience :: Healthcare Industry",
     "Natural Language :: French",
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",

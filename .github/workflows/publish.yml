@@ -1,27 +1,37 @@
-# Publication d'Atlas-Fab par « Trusted Publishing » (aucun jeton stocké).
-# - Lancement manuel (onglet Actions › Publier › Run workflow) : envoi sur TestPyPI seulement, pour essayer.
-# - Publication d'une release GitHub : TestPyPI, puis PyPI (environnement « pypi » : validation possible).
-# Pending publishers à déclarer : projet atlas-fab, dépôt VoxJusticia/atlas-fab, workflow publish.yml,
-# environnements « testpypi » (test.pypi.org) et « pypi » (pypi.org).
-name: Publier
+# Publication sur PyPI par « Trusted Publishing » (aucun jeton ni mot de passe stocké).
+#   - Vérification : onglet Actions > « Publication PyPI » > Run workflow (construit et contrôle, n'envoie rien)
+#   - Publication réelle : créer une release GitHub (tag vX.Y identique à atlas_fab/__init__.py)
+# Pending publisher à déclarer sur pypi.org : projet atlas-fab, dépôt VoxJusticia/atlas-fab,
+# workflow publish.yml, environnement « pypi ».
+name: Publication PyPI
 
 on:
   release:
     types: [published]
   workflow_dispatch:
 
+# droits minimaux du jeton GitHub : lecture seule ; le job de publication n'ajoute que id-token
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Construire le paquet
+  construire:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Construire sdist et wheel
+      - name: Version du tag = version du paquet
+        if: github.event_name == 'release'
         run: |
-          python -m pip install --upgrade build twine
+          v=$(python -c "import re;print(re.search(r'__version__ = \"(.+)\"', open('atlas_fab/__init__.py', encoding='utf-8').read())[1])")
+          tag="${GITHUB_REF_NAME#v}"
+          echo "paquet $v, tag $tag"
+          test "$v" = "$tag"
+      - name: Construire le paquet
+        run: |
+          python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
       - uses: actions/upload-artifact@v4
@@ -29,29 +39,9 @@ jobs:
           name: dist
           path: dist/
 
-  testpypi:
-    name: Envoyer sur TestPyPI
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/p/atlas-fab
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-          skip-existing: true
-
   pypi:
-    name: Envoyer sur PyPI
     if: github.event_name == 'release'
-    needs: testpypi
+    needs: construire
     runs-on: ubuntu-latest
     environment:
       name: pypi

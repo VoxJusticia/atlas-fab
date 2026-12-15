@@ -26,8 +26,8 @@ quatre logiciels :
 C'est un outil que j'ai construit pour mon propre travail. Je le partage tel quel, au cas où il serait utile
 à quelqu'un.
 
-> **100 % vibecoding.** Le code de ce dépôt a été écrit par une IA (Claude Code, d'Anthropic), à partir de
-> mes consignes, de mes essais et de mes retours. La conception, les choix et les tests sont les miens.
+> **100 % vibecoding.** Tout le code de ce dépôt a été écrit par une IA (Claude Code, d'Anthropic), à
+> partir de mes consignes, de mes essais et de mes retours. Je n'en ai écrit aucune ligne à la main.
 
 ## Avertissement
 
@@ -35,8 +35,8 @@ C'est un outil que j'ai construit pour mon propre travail. Je le partage tel que
   pièce destinée à un patient doit être contrôlée par une personne qualifiée avant usage.
 - Le logiciel est fourni **sans aucune garantie** (voir [LICENSE](https://github.com/VoxJusticia/atlas-fab/blob/main/LICENSE)). Vous l'utilisez à vos risques.
 - Aucun scan ni aucune donnée de patient ne sont fournis dans ce dépôt.
-- Projet personnel : pas d'engagement de support. Vous pouvez ouvrir une issue, mais la réponse peut
-  prendre longtemps.
+- Projet personnel : je ne m'engage pas à assurer de support. Vous pouvez ouvrir une issue, mais la
+  réponse peut prendre longtemps, voire ne jamais venir.
 
 ## Installation (Windows)
 
@@ -134,18 +134,20 @@ scan or a part, repairs it, edits it, checks it and prepares it for 3D printing:
 - **orthotics & prosthetics**: step-by-step wizard, zone rectification, shape library, link with
   [Silicast](https://github.com/VoxJusticia/silicast).
 
+I built it for my own work and share it as is, in case it helps someone.
 The user interface is in French. Documentation: [website](https://voxjusticia.github.io/atlas-fab/) (demos,
 FAQ) and [docs/FONCTIONS.md](https://github.com/VoxJusticia/atlas-fab/blob/main/docs/FONCTIONS.md).
 
-> **100 % vibe-coded.** The code was written by an AI (Claude Code, by Anthropic) from my instructions,
-> tests and feedback. Design choices and testing are mine.
+> **100 % vibe-coded.** All the code in this repository was written by an AI (Claude Code, by Anthropic),
+> from my instructions, tests and feedback. I did not write a single line of it by hand.
 
 ### Disclaimer
 
 - **This is not a medical device.** It is neither certified nor validated for clinical use. Any part
   intended for a patient must be checked by a qualified person.
 - Provided **without any warranty** (see [LICENSE](https://github.com/VoxJusticia/atlas-fab/blob/main/LICENSE)). No scan or patient data is included.
-- Personal project: no support commitment.
+- Personal project: no support commitment. You can open an issue, but an answer may take a long time, or
+  never come.
 
 ### Installation (Windows)
 

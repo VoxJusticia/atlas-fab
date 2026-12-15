@@ -70,7 +70,9 @@ class AboutDialog(QDialog):
                     "<h3>Licence d'Atlas-Fab</h3><p>© 2026 VoxJusticia · logiciel libre sous licence "
                     "<b>GNU GPL v3</b>, fourni <b>sans aucune garantie</b>. "
                     "<b>Ce n'est pas un dispositif médical</b> : toute pièce destinée à un patient doit être "
-                    "contrôlée par une personne qualifiée.</p>")
+                    "contrôlée par une personne qualifiée.</p>"
+                    "<p><b>100 % vibecoding</b> : tout le code d'Atlas-Fab a été écrit par une IA (Claude Code, "
+                    "d'Anthropic), à partir des consignes, essais et retours de l'auteur.</p>")
         lay.addWidget(txt, 1)
         from ..log import log_dir
         d = log_dir()
