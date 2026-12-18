@@ -1562,14 +1562,15 @@ class MainWindow(QMainWindow):
                     text=f"point cliqué, perpendiculaire à la surface (normale moyennée sur {r:.1f} mm)")
 
     def _curves_on(self, target, mesh0):
-        """Courbes 3D de tous les objets visibles posées sur la pièce : (nom, contrôles monde, fermée, courbe)."""
+        """Courbes 3D posées sur la pièce : (nom, contrôles monde, fermée, courbe). Les courbes d'objets masqués
+        comptent aussi (après une union ou un épaississement, la courbe reste sur l'ancienne version, masquée)."""
         from .core.curves import SurfaceProjector
         lo, hi = mesh0.bounds()
-        tol = 0.02 * float(np.linalg.norm(hi - lo)) + 1.0
+        tol = 0.05 * float(np.linalg.norm(hi - lo)) + 2.0     # une pièce épaissie s'écarte de la courbe
         pr0 = SurfaceProjector(mesh0)
         curves = []
         for o in self.doc.objects:
-            if not o.visible:
+            if not o.curves:
                 continue
             m = o.matrix()
             for c in o.curves:
@@ -1579,7 +1580,7 @@ class MainWindow(QMainWindow):
                 q, _, _ = pr0.project(ctrl)
                 if np.median(np.linalg.norm(q - ctrl, axis=1)) > tol:
                     continue          # courbe d'une autre pièce, loin de celle-ci
-                name = c.name if o is target else f"{c.name} ({o.name})"
+                name = c.name if o is target else f"{c.name} ({o.name}{'' if o.visible else ', masqué'})"
                 curves.append((name, ctrl, bool(c.closed) and len(c.points) >= 3, c))
         return curves
 
@@ -1811,6 +1812,9 @@ class MainWindow(QMainWindow):
                     continue
                 zones.append((f"curve:{i}", f"Intérieur de la courbe 3D « {c[0]} »"
                               + ("" if c[2] else " (fermée automatiquement)")))
+            if not curves:
+                zones.append(("nocurve", "Intérieur d'une courbe 3D : aucune courbe sur cette pièce "
+                                         "(tracez-en une avec l'outil Courbe, touche C)"))
             if curves:
                 zones.append(("regions", f"Régions entre les courbes 3D : {len(regions['chosen'])} cliquée(s)"
                               if regions is not None else

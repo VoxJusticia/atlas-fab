@@ -70,6 +70,7 @@ class Viewport(EditMixin, TransformMixin, QtInteractor):
         self.bg_color = DEFAULT_BACKGROUND
 
         self.set_background(self.bg_color)
+        self.renderer.SetNearClippingPlaneTolerance(2e-5)   # de très près, la surface ne disparaît pas
         self.enable_depth_peeling(number_of_peels=8)   # transparence correcte entre objets
         self.enable_anti_aliasing("ssaa")
         # cube de vue (comme Fusion 360) : faces / arêtes / coins cliquables, accueil, tout voir, roulis
@@ -933,6 +934,19 @@ class Viewport(EditMixin, TransformMixin, QtInteractor):
             w = np.array(ren.GetWorldPoint())
             if abs(w[3]) > 1e-12:
                 target = w[:3] / w[3]
+        surf = self._surface_under(x, y) if not cam.GetParallelProjection() else None
+        if surf is not None:
+            # perspective : on avance vers le point de la pièce sous le curseur (il reste sous le curseur) ; la
+            # distance à la surface diminue à chaque cran sans plancher -> on peut zoomer aussi près qu'on veut
+            pos = np.array(cam.GetPosition())
+            dop = np.array(cam.GetDirectionOfProjection())
+            new_pos = pos + (surf - pos) * (1 - 1 / f)
+            depth = max(float((surf - new_pos) @ dop), 1e-6)
+            cam.SetPosition(*new_pos)
+            cam.SetFocalPoint(*(new_pos + dop * depth))     # pivot de rotation à la profondeur de la pièce
+            ren.ResetCameraClippingRange()
+            self.render()
+            return
         if cam.GetParallelProjection():
             cam.SetParallelScale(cam.GetParallelScale() / f)
         else:
@@ -943,6 +957,37 @@ class Viewport(EditMixin, TransformMixin, QtInteractor):
             cam.SetPosition(*(np.array(cam.GetPosition()) + d))
         ren.ResetCameraClippingRange()
         self.render()
+
+    def _surface_under(self, x, y):
+        """Point 3D de la pièce sous le pixel (x, y) (lancer de rayon, localisateur mis en cache) ; None sur le fond.
+        Le tampon de profondeur ne convient pas : avec la transparence multi-passes il ne donne pas la surface."""
+        picker = vtk.vtkCellPicker()
+        picker.SetTolerance(0.0)
+        picker.PickFromListOn()
+        cache = self.__dict__.setdefault("_zoom_locators", {})
+        alive = set()
+        for oid, actor in self.obj_actors.items():
+            obj = self.doc.get(oid)
+            if obj is None or not obj.visible or not actor.GetVisibility():
+                continue
+            ds = actor.GetMapper().GetInput()
+            if ds is None or ds.GetNumberOfCells() == 0:
+                continue
+            key = ds.GetAddressAsString("vtkPolyData")
+            alive.add(key)
+            hit = cache.get(key)
+            if hit is None or hit[1] != ds.GetMTime():
+                loc = vtk.vtkStaticCellLocator()
+                loc.SetDataSet(ds)
+                loc.BuildLocator()
+                hit = cache[key] = (loc, ds.GetMTime())
+            picker.AddPickList(actor)
+            picker.AddLocator(hit[0])
+        for k in [k for k in cache if k not in alive]:
+            del cache[k]
+        if not alive or not picker.Pick(float(x), float(y), 0.0, self.renderer):
+            return None
+        return np.array(picker.GetPickPosition())
 
     def _align_press(self, style, _ev):
         obj, cell, point = self._pick_any()

@@ -48,6 +48,8 @@ class MarkingDialog(QDialog):
         self.zone = QComboBox()
         for key, label in (self.ctx.zones if self.ctx else [("point", "Point visé")]):
             self.zone.addItem(label, key)
+            if key == "nocurve":                     # simple explication : visible, pas choisissable
+                self.zone.model().item(self.zone.count() - 1).setEnabled(False)
         if self.ctx:
             self.zone.setCurrentIndex(max(0, self.zone.findData(self.ctx.default())))
         self.zone.setToolTip("Où marquer :\n· autour d'un point : toute la surface sous l'image ;\n"
